@@ -704,21 +704,27 @@ document.addEventListener('DOMContentLoaded', () => {
     // Mobile Menu Toggle
     const mobileToggleBtn = header.querySelector('button[aria-label="Toggle Menu"]');
     if (mobileToggleBtn) {
+      const hamburgerIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg>';
+      const closeIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M18 6 6 18M6 6l12 12"></path></svg>';
+
       let mobileNav = document.createElement('nav');
-      mobileNav.className = 'lg:hidden hidden flex-col gap-1.5 py-4 border-t border-[#E0E7FF] bg-white';
+      mobileNav.className = 'mobile-drawer lg:hidden';
+      mobileNav.setAttribute('aria-label', 'Mobile Navigation');
       mobileNav.innerHTML = Array.from(navLinks).map(a =>
-        `<a href="${a.getAttribute('href')}" class="px-4 py-2.5 rounded-xl font-semibold text-sm whitespace-nowrap text-[#334155] hover:bg-[#EEF2FF]">${a.textContent}</a>`
-      ).join('') + `<a href="#contact" class="mt-2 btn-norea-primary w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 whitespace-nowrap">Enquire Now &rarr;</a>`;
+        `<a href="${a.getAttribute('href')}" class="mobile-drawer-link"><span>${a.textContent}</span><span class="text-[#4338CA] text-xs">&rarr;</span></a>`
+      ).join('') + `<a href="#contact" class="mt-2 btn-norea-primary w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 whitespace-nowrap">Enquire Now &rarr;</a>`;
       header.firstElementChild.appendChild(mobileNav);
 
       mobileToggleBtn.addEventListener('click', () => {
-        mobileNav.classList.toggle('hidden');
-        mobileNav.classList.toggle('flex');
+        const isOpen = mobileNav.classList.toggle('open');
+        mobileToggleBtn.innerHTML = isOpen ? closeIcon : hamburgerIcon;
+        mobileToggleBtn.setAttribute('aria-expanded', String(isOpen));
       });
       mobileNav.querySelectorAll('a').forEach(a => {
         a.addEventListener('click', () => {
-          mobileNav.classList.add('hidden');
-          mobileNav.classList.remove('flex');
+          mobileNav.classList.remove('open');
+          mobileToggleBtn.innerHTML = hamburgerIcon;
+          mobileToggleBtn.setAttribute('aria-expanded', 'false');
         });
       });
     }
@@ -1048,13 +1054,89 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --------------------------------------------------------------------------
-  // 6. PRIORITY MATRIX & ARCHITECTURE INTERACTIVITY
+  // 6. PRIORITY MATRIX & ARCHITECTURE INTERACTIVITY (MOBILE + DESKTOP)
   // --------------------------------------------------------------------------
   const prioritySection = document.getElementById('priority');
   if (prioritySection) {
     prioritySection.querySelectorAll('article, tbody tr button').forEach(el => {
       el.addEventListener('click', () => {
         document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  }
+
+  const archSection = document.getElementById('architecture');
+  if (archSection) {
+    const layersData = [
+      {
+        tag: 'LAYER 01 // CONNECTED SYSTEMS & CLIENT INTERFACES',
+        title: 'Edge IoT, Enterprise Portals & SaaS Interfaces',
+        image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
+        description: 'High-frequency sensor networks, mobile applications, and React/Next.js SaaS workspaces connected through low-latency WebSockets, MQTT brokers, and global CDN edge nodes.',
+        specs: [
+          'Industrial IoT Sensor Gateways (MQTT / Modbus / OPC-UA)',
+          'Multi-Tenant SaaS Web & Mobile Applications',
+          'Real-Time Telemetry Dashboards & Digital Twins',
+          'Sub-15ms Edge Caching & TLS 1.3 Termination'
+        ],
+        metrics: ['1.4M msg/sec', '99.995%', 'Zero-Trust Edge']
+      },
+      {
+        tag: 'LAYER 02 // AI & PRODUCT ENGINEERING CORE',
+        title: 'Autonomous AI Agents, Microservices & API Mesh',
+        image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80',
+        description: 'Our core product engineering layer combines containerized microservices (Node.js, Go, Python) with multi-agent LLM orchestration, RAG pipelines, and event-driven Kafka streams.',
+        specs: [
+          'Autonomous AI Copilots & Multi-Agent RAG Workflows',
+          'Domain-Driven Microservices with gRPC & GraphQL Federation',
+          'High-Throughput Event Streaming & Business Process Automation',
+          'Automated DevSecOps, SAST/DAST & RBAC Policy Guardrails'
+        ],
+        metrics: ['38ms AI Inference', '99.99% SLA', 'SOC2 / ISO27001']
+      },
+      {
+        tag: 'LAYER 03 // CLOUD, DEVOPS & CYBERSECURITY FOUNDATION',
+        title: 'Multi-Cloud Kubernetes, Terraform IaC & Data Lakehouse',
+        image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=80',
+        description: 'Declarative cloud infrastructure across AWS, Azure, and GCP powered by Kubernetes auto-scaling, vector databases, time-series telemetry stores, and continuous security monitoring.',
+        specs: [
+          'AWS, Azure & GCP Multi-Region Kubernetes (EKS / AKS / GKE)',
+          '100% Terraform Infrastructure-as-Code & GitOps CI/CD Pipelines',
+          'PostgreSQL, Vector Databases & TimescaleDB IoT Storage',
+          'Continuous Cloud Security Posture & eBPF Runtime Protection'
+        ],
+        metrics: ['48 Deploys / Day', 'Multi-AZ HA', 'Strict mTLS Mesh']
+      }
+    ];
+
+    const leftCol = archSection.querySelector('.lg\\:col-span-7');
+    const rightCol = archSection.querySelector('.lg\\:col-span-5');
+    const layerCards = leftCol?.querySelectorAll('.cursor-pointer.p-5');
+
+    layerCards?.forEach((card, idx) => {
+      card.addEventListener('click', () => {
+        const d = layersData[idx];
+        if (!d || !rightCol) return;
+
+        layerCards.forEach((c, i) => {
+          c.className = i === idx
+            ? 'cursor-pointer p-5 rounded-2xl border-2 transition-all bg-white border-sky-500 shadow-lg shadow-sky-500/15'
+            : 'cursor-pointer p-5 rounded-2xl border-2 transition-all bg-white/80 border-sky-200 hover:border-sky-400';
+        });
+
+        const imgEl = rightCol.querySelector('img');
+        const tagEl = rightCol.querySelector('.relative.h-44 span');
+        const titleEl = rightCol.querySelector('h3');
+        const descEl = rightCol.querySelector('p');
+        const specEls = rightCol.querySelectorAll('.space-y-2\\.5 .flex.items-start span');
+        const metricEls = rightCol.querySelectorAll('.grid-cols-3 .font-extrabold');
+
+        if (imgEl) { imgEl.src = d.image; imgEl.alt = d.title; }
+        if (tagEl) tagEl.textContent = d.tag;
+        if (titleEl) titleEl.textContent = d.title;
+        if (descEl) descEl.textContent = d.description;
+        specEls.forEach((el, sIdx) => { if (d.specs[sIdx]) el.textContent = d.specs[sIdx]; });
+        metricEls.forEach((el, mIdx) => { if (d.metrics[mIdx]) el.textContent = d.metrics[mIdx]; });
       });
     });
   }
